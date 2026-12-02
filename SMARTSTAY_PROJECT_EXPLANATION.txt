@@ -1,0 +1,420 @@
+================================================================================
+SMARTSTAY - SMART HOTEL RATING ENGINE & REVIEW PLATFORM
+Complete Technical & Viva Explanation Guide (Frontend Architecture)
+================================================================================
+
+1. PROJECT OVERVIEW (HOW TO INTRODUCE IT TO YOUR TEACHERS)
+--------------------------------------------------------------------------------
+SmartStay is a modern, responsive hotel discovery, rating analytics, and review
+platform built with React.js and Vite as an MCA-level frontend showcase for a
+MERN Stack project.
+
+Core Problem Solved:
+Traditional hotel booking websites often display a single plain average star
+rating (e.g., 4.2/5), which hides important strengths or weaknesses—for example,
+a hotel with an incredible location might have poor cleanliness or weak value
+for money.
+
+SmartStay's Solution (Smart Rating Engine):
+Every review collects an Overall Rating PLUS five specific hospitality pillar
+scores (Cleanliness, Staff Service, Location, Facilities, Value for Money).
+Our transparent, deterministic Smart Rating Engine computes a weighted
+"SmartScore" (0.0 to 5.0) and "Smart Index" (0 to 100), along with star
+distributions and positive/neutral/negative sentiment statistics.
+
+Backend-Ready Design:
+This submission is intentionally FRONTEND-ONLY. All persistence (reviews,
+helpful votes, favourite hotels, user accounts, and active sessions) is managed
+through a clean abstraction layer in `src/utils/storage.js` using browser
+`localStorage`. Replacing `storage.js` with `fetch`/`axios` calls to an Express
++ MongoDB REST API requires zero changes to the UI components.
+
+Note on AI/ML Claims:
+We do NOT claim live AI or Machine Learning in this frontend build. Instead, we
+present the Smart Rating Engine as a transparent, rule-based weighted scoring
+and analytics engine that structures review data cleanly so NLP sentiment
+analysis or ML models can be added on the backend in future versions.
+
+
+2. TECHNOLOGY STACK (FROM package.json)
+--------------------------------------------------------------------------------
+File Location: `package.json`
+
+- React (`^18.3.1`) & React DOM (`^18.3.1`) — Component-based UI & Context state
+- Vite (`^6.0.0`) & `@vitejs/plugin-react` (`^4.3.4`) — Fast dev server & bundler
+- Tailwind CSS (`^4.0.0`) & `@tailwindcss/vite` (`^4.0.0`) — Utility-first styling
+- React Router DOM (`^6.28.0`) — Client-side SPA routing (`BrowserRouter`, `Routes`)
+- Lucide React (`^0.475.0`) — Clean, consistent vector icons
+- Recharts (`^2.15.0`) — Interactive Radar, Bar, and Donut/Pie analytics charts
+- Browser `localStorage` — Client-side data persistence across page refreshes
+
+
+3. COMPLETE DIRECTORY & FILE MAP
+--------------------------------------------------------------------------------
+Root Files:
+- `index.html`                 -> Loads Google Fonts (`Cormorant Garamond` & `Plus Jakarta Sans`) and mounts `#root`.
+- `vite.config.js`             -> Configures Vite with React and Tailwind CSS v4 plugins.
+- `package.json`               -> Declares project dependencies and npm scripts (`dev`, `build`, `preview`).
+- `src/index.css`              -> Imports Tailwind CSS, defines color palette CSS variables, custom animations (`fadeSlideUp`, `shimmer`, `toastIn`), and `.font-display` / `.skeleton-shimmer` classes.
+- `src/main.jsx`               -> Entry point rendering `<App />` inside `React.StrictMode`.
+- `src/App.jsx`                -> Wraps app in Providers (`ToastProvider`, `AuthProvider`, `HotelProvider`) and defines all client-side routes inside `<MainLayout />`.
+
+Assets (`src/assets/`):
+- `src/assets/hero-resort.jpg`   -> Twilight luxury infinity-pool resort (Home Hero)
+- `src/assets/hotel-palace.jpg`  -> Heritage sandstone courtyard hotel (Udaipur)
+- `src/assets/hotel-coastal.jpg` -> Tropical beachfront villa & lagoon (Goa / Kochi)
+- `src/assets/hotel-urban.jpg`   -> Modern skyline business suite (Bengaluru / New Delhi)
+- `src/assets/hotel-alpine.jpg`  -> Snow-mountain chalet lodge (Manali)
+- `src/assets/hotel-lobby.jpg`   -> Marble concierge lobby & lounge (About & galleries)
+
+Utilities (`src/utils/`):
+- `src/utils/smartRating.js`   -> Core Smart Rating Engine math & analytics calculator.
+- `src/utils/storage.js`       -> Centralized `localStorage` read/write helper layer.
+
+Data (`src/data/`):
+- `src/data/hotelsData.js`     -> 8 realistic hotels, amenities list, categories, 4 popular destinations, 3 testimonials.
+- `src/data/reviewsSeed.js`    -> Initial seed reviews across all 8 hotels with varied ratings & category scores.
+
+Hooks (`src/hooks/`):
+- `src/hooks/useAnimatedCounter.js` -> Smooth `requestAnimationFrame` number animation hook.
+
+Context (`src/context/`):
+- `src/context/ToastContext.jsx` -> Global toast notification popup system.
+- `src/context/AuthContext.jsx`  -> Mock login, signup, profile update, and session state.
+- `src/context/HotelContext.jsx` -> Central hotel, review, helpful vote, and wishlist state.
+
+Layout (`src/layouts/`):
+- `src/layouts/MainLayout.jsx` -> Renders persistent `<Navbar />`, `<Outlet />` page area with scroll-to-top, and `<Footer />`.
+
+Reusable Components (`src/components/`):
+- `src/components/Navbar.jsx`          -> Top sticky navigation bar + mobile drawer + user profile dropdown.
+- `src/components/Footer.jsx`          -> Multi-column footer with platform links & destination shortcuts.
+- `src/components/SearchBar.jsx`       -> Interactive search bar (Destination, Check-in, Check-out, Guests).
+- `src/components/FilterSidebar.jsx`   -> Price slider, minimum star buttons, categories, amenities, reset button.
+- `src/components/HotelCard.jsx`       -> Dual-mode (`grid` / `list`) hotel card with SmartScore badge & heart wishlist toggle.
+- `src/components/RatingStars.jsx`     -> Fractional read-only star display AND interactive hover/click star picker.
+- `src/components/RatingBreakdown.jsx` -> Smart Rating Engine panel with category bars, Recharts BarChart & PieChart.
+- `src/components/ReviewCard.jsx`      -> Guest review card with verified badge, category pills, Helpful button, Delete button.
+- `src/components/WriteReviewModal.jsx`-> Popup modal form for submitting a review directly from Hotel Details.
+- `src/components/DashboardStats.jsx`  -> 4-card KPI grid with animated counters for User Dashboard.
+- `src/components/AnimatedCounter.jsx` -> Wrapper component using `useAnimatedCounter`.
+- `src/components/SkeletonCard.jsx`    -> Shimmer placeholder card shown briefly when filtering/searching.
+- `src/components/EmptyState.jsx`      -> Clean fallback UI when searches/filters or saved lists are empty.
+
+Pages (`src/pages/`):
+- `src/pages/HomePage.jsx`         -> Route `/`
+- `src/pages/ExploreHotelsPage.jsx`-> Route `/explore`
+- `src/pages/HotelDetailsPage.jsx` -> Route `/hotels/:id`
+- `src/pages/ReviewsPage.jsx`      -> Route `/reviews`
+- `src/pages/WriteReviewPage.jsx`  -> Route `/write-review`
+- `src/pages/AboutPage.jsx`        -> Route `/about`
+- `src/pages/LoginPage.jsx`        -> Route `/login`
+- `src/pages/SignupPage.jsx`       -> Route `/signup`
+- `src/pages/DashboardPage.jsx`    -> Route `/dashboard`
+- `src/pages/NotFoundPage.jsx`     -> Route `*` (404 page)
+
+
+4. IMPORTANT CODE SECTIONS EXPLAINED (WITH EXACT FILE LOCATIONS)
+--------------------------------------------------------------------------------
+
+================================================================================
+A. APPLICATION ENTRY & ROUTING
+Location: `src/App.jsx` (lines 1-42) and `src/layouts/MainLayout.jsx` (lines 1-19)
+================================================================================
+Why it is important:
+`App.jsx` sets up the Context Provider hierarchy so every page can show toasts,
+check the logged-in user, and read/update live hotel ratings. `MainLayout.jsx`
+uses React Router's `<Outlet />` so `Navbar` and `Footer` stay consistent across
+all pages, and automatically scrolls to top whenever the route changes.
+
+Important Code (`src/App.jsx`, lines 17-41):
+```jsx
+export default function App() {
+  return (
+    <ToastProvider>
+      <AuthProvider>
+        <HotelProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route element={<MainLayout />}>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/explore" element={<ExploreHotelsPage />} />
+                <Route path="/hotels/:id" element={<HotelDetailsPage />} />
+                <Route path="/reviews" element={<ReviewsPage />} />
+                <Route path="/write-review" element={<WriteReviewPage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/signup" element={<SignupPage />} />
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Route>
+            </Routes>
+          </BrowserRouter>
+        </HotelProvider>
+      </AuthProvider>
+    </ToastProvider>
+  );
+}
+```
+
+
+================================================================================
+B. THE SMART RATING ENGINE (CORE ACADEMIC FEATURE)
+Location: `src/utils/smartRating.js` (lines 1-154)
+================================================================================
+Why it is important:
+This is the heart of the project. Instead of storing static hardcoded ratings on
+hotels, every hotel's rating, SmartScore, star distribution, and sentiment split
+are calculated dynamically from its reviews array.
+
+1) Transparent Category Weights (`src/utils/smartRating.js`, lines 9-15):
+```js
+export const RATING_CATEGORIES = [
+  { key: 'cleanliness', label: 'Cleanliness', weight: 0.25, color: '#0D9488' },
+  { key: 'service', label: 'Staff Service', weight: 0.20, color: '#0B1D39' },
+  { key: 'location', label: 'Location', weight: 0.20, color: '#1E40AF' },
+  { key: 'facilities', label: 'Facilities', weight: 0.15, color: '#D97706' },
+  { key: 'value', label: 'Value for Money', weight: 0.20, color: '#059669' },
+];
+```
+Notice the weights sum to `0.25 + 0.20 + 0.20 + 0.15 + 0.20 = 1.00` (100%).
+Cleanliness carries the highest weight (25%) because hygiene is critical in
+hospitality evaluations.
+
+2) Single-Review SmartScore (`src/utils/smartRating.js`, lines 25-33):
+```js
+export const computeReviewSmartScore = (review) => {
+  const weightedCategories = RATING_CATEGORIES.reduce((acc, cat) => {
+    const val = Number(review.categories?.[cat.key] ?? review.overall ?? 0);
+    return acc + val * cat.weight;
+  }, 0);
+
+  const overall = Number(review.overall ?? weightedCategories);
+  return roundTo(overall * 0.35 + weightedCategories * 0.65, 2);
+};
+```
+Formula explanation for teachers:
+`SmartScore = (Overall Rating * 0.35) + (Weighted Category Average * 0.65)`
+Why 35% / 65%? It respects the guest's overall impression while giving stronger
+importance (65%) to specific category performance so extreme impulse ratings are
+balanced out.
+
+3) Full Hotel Analytics (`src/utils/smartRating.js`, lines 38-154):
+- Sums `overall` and all 5 category ratings across all reviews of a hotel.
+- Counts 5-star down to 1-star reviews to build the `distribution` array.
+- Classifies reviews into sentiment buckets (`overall >= 4` = Positive,
+  `overall >= 3` = Neutral, `overall < 3` = Negative).
+- Computes `smartIndex = Math.round((smartScore / 5) * 100)` (a 0–100 score).
+- Assigns a quality `tierLabel`:
+  `>= 4.6` -> "Exceptional"
+  `>= 4.2` -> "Luxury Verified"
+  `>= 3.8` -> "Very Good"
+  `< 3.0`  -> "Needs Attention"
+
+
+================================================================================
+C. LOCALSTORAGE PERSISTENCE ABSTRACTION (MERN-READY)
+Location: `src/utils/storage.js` (lines 1-82)
+================================================================================
+Why it is important:
+Keeps all `localStorage` keys and JSON serialization in one file.
+Storage Keys used (`src/utils/storage.js`, lines 8-14):
+- `smartstay_reviews_v1`       -> Stores all user & seed reviews
+- `smartstay_helpful_votes_v1` -> Stores IDs of reviews the user marked Helpful
+- `smartstay_favourites_v1`    -> Stores IDs of saved/wishlisted hotels
+- `smartstay_users_v1`         -> Stores registered mock users
+- `smartstay_current_user_v1`  -> Stores currently signed-in user session (without password)
+
+Important Pattern (`safeParse` + seed fallback in `src/utils/storage.js`, lines 16-33):
+On first launch, if `localStorage` has no reviews yet, `storage.getReviews(seedReviews)`
+writes the initial `REVIEWS_SEED` into `localStorage` so data persists and mutates
+cleanly on future review submissions or deletions.
+
+
+================================================================================
+D. DYNAMIC HOTEL & REVIEW STATE MANAGEMENT
+Location: `src/context/HotelContext.jsx` (lines 1-141)
+================================================================================
+Why it is important:
+Whenever a user submits a review, deletes a review, toggles a Helpful vote, or
+bookmarks a hotel, `HotelContext` updates React state AND `localStorage`, and
+automatically recalculates all hotel SmartScores using `useMemo`.
+
+Important Code (`src/context/HotelContext.jsx`, lines 15-28):
+```jsx
+  // Enrich every hotel dynamically from current reviews using the Smart Rating Engine
+  const hotels = useMemo(() => {
+    return HOTELS_DATA.map((hotel) => {
+      const hotelReviews = reviews.filter((r) => r.hotelId === hotel.id);
+      const analytics = calculateHotelAnalytics(hotelReviews);
+      return {
+        ...hotel,
+        analytics,
+        rating: analytics.overallRating,
+        smartScore: analytics.smartScore,
+        smartIndex: analytics.smartIndex,
+        reviewCount: analytics.totalReviews,
+      };
+    });
+  }, [reviews]);
+```
+Teacher talking point: Because `hotels` depends on `[reviews]` via `useMemo`,
+adding a review in `WriteReviewPage` or `WriteReviewModal` immediately updates:
+1. The hotel's `rating`, `smartScore`, and `reviewCount` on `HomePage` & `ExploreHotelsPage`
+2. The `RatingBreakdown` charts on `HotelDetailsPage`
+3. The comparison `BarChart` on `ReviewsPage`
+4. The stats & Recent Reviews list on `DashboardPage`
+
+
+================================================================================
+E. MOCK AUTHENTICATION CONTEXT
+Location: `src/context/AuthContext.jsx` (lines 1-129)
+================================================================================
+Why it is important:
+Simulates real authentication without a backend while keeping security hygiene
+(`sanitizeUser` strips the `password` field before saving to `currentUser` state
+or `smartstay_current_user_v1`).
+
+Pre-seeded Demo Account (`src/context/AuthContext.jsx`, lines 6-16):
+- Email: `aarav@smartstay.io`
+- Password: `password123`
+- Name: `Aarav Mehta`
+
+Exposed Methods:
+- `login(email, password)` -> Validates against `smartstay_users_v1`, sets session.
+- `register({ fullName, email, password, location })` -> Prevents duplicate emails, creates user, logs them in immediately.
+- `updateProfile(updates)` -> Updates `fullName`, `location`, and `bio` in both `users` list and active `currentUser`.
+- `logout()` -> Clears `smartstay_current_user_v1` and resets state.
+
+
+================================================================================
+F. REUSABLE RATING & ANALYTICS UI COMPONENTS
+================================================================================
+1. `RatingStars.jsx` (`src/components/RatingStars.jsx`, lines 1-82)
+   - Dual-purpose component controlled by the `interactive` prop.
+   - When `interactive={false}`: Renders fractional stars (full or 50% half-fill
+     overlay via CSS `width: '50%'`).
+   - When `interactive={true}`: Renders clickable `<button>` stars with hover preview
+     state (`hovered`) for review forms.
+
+2. `RatingBreakdown.jsx` (`src/components/RatingBreakdown.jsx`, lines 1-245)
+   - Displays the SmartScore badge (`SmartScore / 5.0`, `tierLabel`, `Smart Index /100`)
+     using `<AnimatedCounter />`.
+   - Renders the 5 weighted category progress bars (`Cleanliness`, `Staff Service`,
+     `Location`, `Facilities`, `Value for Money`) with exact percentage weight tags.
+   - Uses Recharts `<BarChart layout="vertical">` inside `<ResponsiveContainer>` for
+     the 5-Star to 1-Star rating distribution.
+   - Uses Recharts `<PieChart>` (donut chart with `innerRadius={38}` `outerRadius={60}`)
+     for Positive (4-5★) vs Neutral (3★) vs Critical (1-2★) sentiment statistics.
+   - Includes the platform explanation:
+     "Our Smart Rating Engine analyzes multiple review categories to provide a more
+     balanced hotel rating."
+
+3. `HotelCard.jsx` (`src/components/HotelCard.jsx`, lines 1-234)
+   - Supports `view="grid"` and `view="list"` layouts.
+   - Maps amenity names (`Wi-Fi`, `Pool`, `Restaurant`, `Parking`, `Gym`, `Spa`) to
+     Lucide icons via `AMENITY_ICONS`.
+   - Heart wishlist button calls `e.preventDefault()` & `e.stopPropagation()` so
+     clicking the heart saves/unsaves without accidentally triggering card `<Link>`
+     navigation, and fires a toast notification via `useToast()`.
+
+4. `AnimatedCounter.jsx` & `useAnimatedCounter.js`
+   Location: `src/hooks/useAnimatedCounter.js` (lines 1-29)
+   - Uses `requestAnimationFrame` and a cubic ease-out curve (`1 - Math.pow(1 - progress, 3)`)
+     to smoothly count numbers up from 0 on mount/update.
+
+
+================================================================================
+G. SEARCH, FILTERING, SORTING & VIEW TOGGLE
+Location: `src/pages/ExploreHotelsPage.jsx` (lines 1-338) & `src/components/FilterSidebar.jsx`
+================================================================================
+Why it is important:
+Demonstrates real client-side data querying with URL synchronization (`useSearchParams`).
+
+How Filtering & Sorting Work (`ExploreHotelsPage.jsx`, lines 80-114):
+1. Search query matches against `hotel.name`, `hotel.city`, `hotel.location`, or `hotel.category` (case-insensitive).
+2. `maxPrice` filters `hotel.pricePerNight <= maxPrice` (range `$70` to `$450`).
+3. `minRating` filters `hotel.rating >= minRating` (`0`, `3.5`, `4.0`, `4.5`).
+4. `selectedCategories` matches any selected category (`Luxury`, `Resort`, `Business`, `Budget`).
+5. `selectedAmenities` uses `.every()` so a hotel must possess ALL checked amenities.
+6. Sorting supports:
+   - `rating` (Highest Rated -> sorts by `smartScore` descending, tie-breaker `rating`)
+   - `price` (Lowest Price -> `a.pricePerNight - b.pricePerNight`)
+   - `reviews` (Most Reviewed -> `b.reviewCount - a.reviewCount`)
+7. Brief 220ms `SkeletonCard` shimmer feedback (`triggerBriefSkeleton`) plays on filter changes, and `EmptyState` offers a one-click "Reset All Filters" button when 0 hotels match.
+
+
+================================================================================
+H. HOTEL DETAILS, GALLERY, ESTIMATOR & INLINE REVIEW MODAL
+Location: `src/pages/HotelDetailsPage.jsx` (lines 1-426) & `src/components/WriteReviewModal.jsx`
+================================================================================
+Key interactive features on `/hotels/:id`:
+- Multi-image gallery (`activeImageIdx` thumbnail selector + fullscreen Lightbox modal).
+- Stay Cost Estimator: multiplies `hotel.pricePerNight * nights` for 1–10 nights.
+- Geo Location card with address, coordinates, and nearby landmarks.
+- Full `<RatingBreakdown />` Smart Rating Engine analytics section.
+- Review sorting (`Most Recent`, `Most Helpful`, `Highest Rated`).
+- `<WriteReviewModal />` with live `computeReviewSmartScore` preview as the user clicks stars, full field validation (title >= 5 chars, comment >= 20 chars), and instant UI + `localStorage` update.
+
+
+================================================================================
+I. AUTHENTICATION PAGES & USER DASHBOARD
+Location: `src/pages/LoginPage.jsx`, `src/pages/SignupPage.jsx`, `src/pages/DashboardPage.jsx`
+================================================================================
+- `LoginPage.jsx`: Email regex & password length validation, show/hide password toggle, and an "Auto-Fill Demo" button for quick evaluation during viva.
+- `SignupPage.jsx`: Full name, email, password, confirm password matching validation, and dual show/hide password toggles.
+- `DashboardPage.jsx`:
+  - Profile banner with inline "Edit Profile" mode (`fullName`, `location`, `bio`).
+  - `<DashboardStats />` showing 4 animated KPIs: Reviews Submitted, Avg. Rating Given, Saved Hotels, and Helpful Votes Earned.
+  - Saved & Favourite Hotels grid (allows one-click unsaving).
+  - User's Recent Reviews list (allows deleting own reviews).
+  - Includes a "One-Click Demo Sign In" button if visited while logged out.
+
+
+5. LIKELY TEACHER VIVA QUESTIONS & SUGGESTED ANSWERS
+--------------------------------------------------------------------------------
+Q1: Why is this better than a simple average star rating?
+Ans: A simple average treats all aspects equally and hides specific flaws. Our
+Smart Rating Engine (`src/utils/smartRating.js`) breaks reviews into 5 weighted
+categories (Cleanliness 25%, Staff Service 20%, Location 20%, Facilities 15%,
+Value for Money 20%) and combines them (65% weight) with the overall star rating
+(35% weight) to produce a balanced SmartScore and Smart Index.
+
+Q2: How do reviews and favourites persist when you refresh the browser without a database?
+Ans: Through `src/utils/storage.js`, which wraps `window.localStorage` using
+versioned keys (`smartstay_reviews_v1`, `smartstay_favourites_v1`,
+`smartstay_helpful_votes_v1`, `smartstay_users_v1`, `smartstay_current_user_v1`).
+On first load, initial seed data is written to `localStorage`; after that, all
+additions, votes, edits, and deletions read/write directly to `localStorage`.
+
+Q3: How would you integrate a MongoDB + Express backend later?
+Ans: Because all persistence is isolated in `src/utils/storage.js` and consumed by
+`HotelContext.jsx` and `AuthContext.jsx`, we only need to replace those storage
+functions with `fetch`/`axios` calls to Express routes like:
+- `GET /api/hotels` & `GET /api/hotels/:id`
+- `POST /api/reviews` & `PATCH /api/reviews/:id/helpful`
+- `POST /api/auth/login` & `POST /api/auth/register` (returning JWT)
+- `POST /api/users/favourites`
+The UI components (`HotelCard`, `RatingBreakdown`, `ExploreHotelsPage`, etc.)
+would not need to change.
+
+Q4: Why did you use `useMemo` in `HotelContext.jsx` and `ExploreHotelsPage.jsx`?
+Ans: In `HotelContext.jsx`, `useMemo` enriches the 8 hotels with Smart Rating
+Engine analytics only when `reviews` changes, avoiding unnecessary recalculations
+on unrelated re-renders. Similarly, in `ExploreHotelsPage.jsx`, `useMemo` ensures
+filtering and sorting only re-run when search/filter/sort inputs or hotels change.
+
+Q5: How do the charts work?
+Ans: Charts are built with `recharts` (`ResponsiveContainer`, `RadarChart`,
+`BarChart`, `PieChart`). Because their data props are derived from `HotelContext`'s
+reactive `hotels` and `analytics` objects, submitting a new review immediately
+animates and updates the charts.
+
+
+6. COMMANDS TO RUN THE PROJECT
+--------------------------------------------------------------------------------
+Install dependencies:   `npm install`
+Start dev server:       `npm run dev`
+Build for production:   `npm run build`
+Preview prod build:     `npm run preview`
+================================================================================
